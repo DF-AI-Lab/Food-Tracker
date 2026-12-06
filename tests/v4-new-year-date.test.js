@@ -29,3 +29,19 @@ test("photo date a few days out stays", () => {
   const row = FT.quickFillRow({ name: "Ham", date: "2026-12-03" }, [], "2026-12-06");
   assert.equal(row.date, "2026-12-03");
 });
+
+// Common sense for food already saved: nobody adds food that was over 2 months out of date
+for (const dir of ["demo", "live"]) {
+  const L = require(`../${dir}/js/logic.js`);
+  test(`${dir}: saved food added today with last January's date moves to next January`, () => {
+    const packs = [
+      { id: "a", name: "Lasagne sheets", date: "2026-01-15", added: "2026-12-06" },
+      { id: "b", name: "Ham", date: "2026-12-03", added: "2026-12-01" },
+      { id: "c", name: "Peas", date: null, added: "2026-12-06" },
+      { id: "d", name: "Old pie", date: "2026-11-01", added: "2026-10-20" }
+    ];
+    const fixes = L.wrongYearFixes(packs);
+    assert.deepEqual(fixes.map(p => [p.id, p.date]), [["a", "2027-01-15"]]);
+    assert.equal(packs[0].date, "2026-01-15"); // the list itself is not changed
+  });
+}
