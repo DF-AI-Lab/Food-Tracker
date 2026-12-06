@@ -184,6 +184,15 @@
     } catch (e) {
       // try again next time the app starts
     }
+    // Common sense: food saved with last year's date by mistake moves on a year
+    try {
+      for (const fixed of FT.wrongYearFixes(packs)) {
+        await DB.put(fixed);
+        packs = packs.map(p => (p.id === fixed.id ? fixed : p));
+      }
+    } catch (e) {
+      // try again next time the app starts
+    }
     // Shopping list and idea ratings
     shop = await DB.shop.all();
     meals = await DB.meals.all();

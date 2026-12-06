@@ -82,6 +82,14 @@
     return next.endsWith("-02-29") ? next.slice(0, 8) + "28" : next;
   }
 
+  // Food already saved with the wrong year (added in December with last January's date):
+  // nobody adds food that was over 60 days out of date, so those move on a year.
+  // Returns the changed copies; the list is not touched.
+  function wrongYearFixes(packs) {
+    return (packs || []).filter(p => p && p.date && p.added && p.date !== rollToNextYear(p.date, p.added))
+      .map(p => ({ ...p, date: rollToNextYear(p.date, p.added) }));
+  }
+
   function parseDDMM(str, today) {
     if (!str || str.length !== 4 && str.length !== 6) return null;
     if (!/^\d+$/.test(str)) return null;
@@ -2595,6 +2603,7 @@
     mealsUseSoon,
     formatDate,
     parseDDMM,
+    wrongYearFixes,
     parseDays,
     countdown,
     colour,
