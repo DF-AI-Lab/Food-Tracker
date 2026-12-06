@@ -73,6 +73,15 @@
     return `${weekday} ${day} ${month}`;
   }
 
+  // A day + month date given this year that is long gone (over 60 days ago) means next year:
+  // in December, "5 Jan" is next January, not 11 months out of date
+  function rollToNextYear(iso, today) {
+    if (!today || !/^\d{4}-\d{2}-\d{2}$/.test(iso || "")) return iso;
+    if (iso.slice(0, 4) !== today.slice(0, 4) || daysLeft(iso, today) >= -60) return iso;
+    const next = (Number(iso.slice(0, 4)) + 1) + iso.slice(4);
+    return next.endsWith("-02-29") ? next.slice(0, 8) + "28" : next;
+  }
+
   function parseDDMM(str, today) {
     if (!str || str.length !== 4 && str.length !== 6) return null;
     if (!/^\d+$/.test(str)) return null;
@@ -100,7 +109,7 @@
 
     const result = new Date(Date.UTC(year, month - 1, day));
     const iso = result.toISOString().split("T")[0];
-    return iso;
+    return str.length === 4 ? rollToNextYear(iso, today) : iso;
   }
 
   function parseDays(str, today) {
@@ -646,7 +655,7 @@
     return out;
   }
 
-  function quickFillRow(row, allPacks = []) {
+  function quickFillRow(row, allPacks = [], today = null) {
     const r = row || {};
     const rawName = String(r.name ?? "").trim();
     const name = rawName.charAt(0).toUpperCase() + rawName.slice(1);
@@ -664,7 +673,7 @@
     const sentDate = r.date !== null && r.date !== undefined && String(r.date).trim() !== "";
     const forcedNoDate = kind === "veg" || rememberedNoDate(allPacks, name);
     const hasDate = sentDate && !forcedNoDate;
-    const date = hasDate ? String(r.date).trim() : null;
+    const date = hasDate ? rollToNextYear(String(r.date).trim(), today) : null;
     const dateType = hasDate ? (r.bb === true || r.dateType === "best_before" ? "best_before" : "use_by") : null;
 
     // No date is fine for sides and veg, for foods marked noDate, or for foods remembered with no date
@@ -714,7 +723,7 @@
     const list = Array.isArray(data) ? data : (data && Array.isArray(data.items) ? data.items : []);
     if (list.length === 0) return { error: "No food found in that", items: [] };
 
-    return { error: null, items: list.map(row => quickFillRow(row, allPacks)) };
+    return { error: null, items: list.map(row => quickFillRow(row, allPacks, today)) };
   }
 
   // Meal planner

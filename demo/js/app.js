@@ -869,7 +869,7 @@
       const i = start + j;
       // No date found: the row is fine as it is (ticked, "no date"); tap the date to set one
       const item = item0.problem === 'Needs a date'
-        ? FT.quickFillRow({ ...item0.raw, kind: item0.kind, dateMissing: true, check: item0.check }, packs)
+        ? FT.quickFillRow({ ...item0.raw, kind: item0.kind, dateMissing: true, check: item0.check }, packs, today)
         : item0;
       quickFillItems[i] = item;
       const rowEl = buildQuickFillRow(item, i, !fresh);
@@ -1039,7 +1039,7 @@
   function pickQuickFillKind(index, kind) {
     const item = quickFillItems[index];
     if (!item) return;
-    swapQuickFillRow(index, FT.quickFillRow({ ...item.raw, kind }, packs));
+    swapQuickFillRow(index, FT.quickFillRow({ ...item.raw, kind }, packs, today));
   }
 
   // Redraw one row after a change: it keeps its tick (a row that was not OK is ticked once fixed) and NEW tag
@@ -1115,7 +1115,7 @@
   function setQfDate(index, date) {
     const item = quickFillItems[index];
     if (!item) return;
-    swapQuickFillRow(index, FT.quickFillRow({ ...item.raw, kind: item.kind, date, dateMissing: date === null, check: item.check }, packs));
+    swapQuickFillRow(index, FT.quickFillRow({ ...item.raw, kind: item.kind, date, dateMissing: date === null, check: item.check }, packs, today));
     const fix = FT_PHOTOS.fixFor(item.raw, date);
     if (fix) FT_PHOTOS.sendFix(fix, { fetch: (u, i) => fetch(u, i), getToken: window.FT_TOKEN, household: window.FT_HOUSEHOLD.id });
   }
